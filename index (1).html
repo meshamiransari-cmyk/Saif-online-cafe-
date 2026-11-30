@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAIF PRINTING HUB - Online Printing Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Poppins', sans-serif; }
+        .tab-active { border-bottom: 3px solid #ef4444; color: #ef4444; font-weight: 600; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <nav class="bg-slate-900 text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-red-600 p-2 rounded-lg">
+                        <i class="fas fa-print text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <span class="font-bold text-lg tracking-wider block leading-none">SAIF PRINTING HUB</span>
+                        <span class="text-xs text-slate-400">SaifOnline Cafe • Bhagalpur</span>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button onclick="switchRole('customer')" id="btn-customer" class="px-3 py-1.5 rounded-md text-sm font-medium bg-red-600 text-white transition">
+                        <i class="fas fa-user mr-1"></i> Customer / Retailer
+                    </button>
+                    <button onclick="switchRole('admin')" id="btn-admin" class="px-3 py-1.5 rounded-md text-sm font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+                        <i class="fas fa-user-shield mr-1"></i> Admin Panel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ==================== CUSTOMER / RETAILER PORTAL ==================== -->
+        <div id="customer-portal" class="space-y-6">
+            <!-- Sub-navigation -->
+            <div class="bg-white rounded-xl shadow-sm p-2 flex space-x-4 border border-slate-200">
+                <button onclick="switchCustomerTab('order')" id="ctab-order" class="flex-1 py-2 text-center text-sm tab-active">
+                    <i class="fas fa-cloud-upload-alt mr-1"></i> New Print Order
+                </button>
+                <button onclick="switchCustomerTab('track')" id="ctab-track" class="flex-1 py-2 text-center text-sm text-slate-600">
+                    <i class="fas fa-search mr-1"></i> Track Order & History
+                </button>
+            </div>
+
+            <!-- Order Creation View -->
+            <div id="customer-order-view" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Left: File Upload & Options -->
+                <div class="lg:col-span-2 bg-white rounded-xl shadow-sm p-6 border border-slate-200 space-y-6">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-800 flex items-center">
+                            <span class="bg-red-100 text-red-600 w-8 h-8 rounded-full flex items-center justify-center text-sm mr-3">1</span>
+                            Upload Document (PDF, JPG, PNG)
+                        </h2>
+                        <div class="mt-4 border-2 border-dashed border-slate-300 rounded-xl p-6 text-center hover:border-red-500 transition cursor-pointer bg-slate-50" onclick="document.getElementById('file-input').click()">
+                            <input type="file" id="file-input" class="hidden" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFileUpload(event)">
+                            <i class="fas fa-file-upload text-4xl text-slate-400 mb-3"></i>
+                            <p class="text-sm font-medium text-slate-700" id="file-name-display">Tap here to select your document</p>
+                            <p class="text-xs text-slate-500 mt-1">Supports PDF, JPG, JPEG, PNG</p>
+                        </div>
+                        <div id="preview-box" class="hidden mt-4 p-3 bg-slate-100 rounded-lg flex items-center justify-between">
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-file-alt text-red-600 text-2xl"></i>
+                                <div>
+                                    <p id="preview-title" class="text-sm font-semibold text-slate-800"></p>
+                                    <p id="preview-size" class="text-xs text-slate-500"></p>
+                                </div>
+                            </div>
+                            <span class="text-xs bg-green-100 text-green-700 px-2.5 py-1 rounded-full font-medium">Ready</span>
+                        </div>
+                    </div>
+
+                    <hr class="border-slate-200">
+
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-800 flex items-center mb-4">
+                            <span class="bg-red-100 text-red-600 w-8 h-8 rounded-full flex items-center justify-center text-sm mr-3">2</span>
+                            Select Printing Options
+                        </h2>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <!-- Customer Name / Mobile -->
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Your Name / Mobile</label>
+                                <input type="text" id="cust-name" placeholder="Enter Name or Mobile" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-red-500">
+                            </div>
+
+                            <!-- Color Mode -->
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Color Mode</label>
+                                <select id="print-color" onchange="calculatePrice()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-red-500">
+                                    <option value="bw">Black & White</option>
+                                    <option value="color">Full Color</option>
+                                </select>
+                            </div>
+
+                            <!-- Paper Size -->
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Paper Size</label>
+                                <select id="paper-size" onchange="calculatePrice()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-red-500">
+                                    <option value="A4">A4 Standard</option>
+                                    <option value="Legal">Legal Size</option>
+                                    <option value="Photo">4x6 Glossy Photo</option>
+                                </select>
+                            </div>
+
+                            <!-- Print Side -->
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Print Side</label>
+                                <select id="print-side" onchange="calculatePrice()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-red-500">
+                                    <option value="single">Single-Sided</option>
+                                    <option value="double">Double-Sided (Back-to-Back)</option>
+                                </select>
+                            </div>
+
+                            <!-- Number of Pages -->
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Total Pages in File</label>
+                                <input type="number" id="page-count" value="1" min="1" onchange="calculatePrice()" oninput="calculatePrice()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-red-500">
+                            </div>
+
+                            <!-- Number of Copies -->
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Number of Copies</label>
+                                <input type="number" id="copy-count" value="1" min="1" onchange="calculatePrice()" oninput="calculatePrice()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-red-500">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Price Summary & UPI Payment -->
+                <div class="bg-white rounded-xl shadow-sm p-6 border border-slate-200 flex flex-col justify-between space-y-6">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-800 flex items-center mb-4">
+                            <span class="bg-red-100 text-red-600 w-8 h-8 rounded-full flex items-center justify-center text-sm mr-3">3</span>
+                            Price & UPI Payment
+                        </h2>
+
+                        <div class="bg-slate-50 rounded-lg p-4 space-y-2.5 text-sm border border-slate-200">
+                            <div class="flex justify-between text-slate-600">
+                                <span>Rate per page:</span>
+                                <span id="summary-rate" class="font-medium">₹2.00</span>
+                            </div>
+                            <div class="flex justify-between text-slate-600">
+                                <span>Total Pages × Copies:</span>
+                                <span id="summary-qty" class="font-medium">1 × 1 = 1</span>
+                            </div>
+                            <div class="flex justify-between text-slate-600">
+                                <span>Service Charge:</span>
+                                <span id="summary-service" class="font-medium">₹0.00</span>
+                            </div>
+                            <hr class="border-slate-200">
+                            <div class="flex justify-between text-lg font-bold text-slate-900">
+                                <span>Total Payable:</span>
+                                <span id="summary-total" class="text-red-600">₹2.00</span>
+                            </div>
+                        </div>
+
+                        <!-- UPI QR Display -->
+                        <div class="mt-5 text-center border border-slate-200 rounded-xl p-4 bg-white">
+                            <p class="text-xs font-semibold uppercase text-slate-500 mb-2">Scan & Pay via Any UPI App</p>
+                            <div class="w-40 h-40 mx-auto bg-slate-100 rounded-lg flex items-center justify-center border border-slate-300 overflow-hidden">
+                                <img id="upi-qr-img" src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=upi://pay?pa=saifonline@upi&pn=SaifPrintingHub&am=2" alt="UPI QR" class="w-full h-full object-contain">
+                            </div>
+                            <p class="text-xs text-slate-600 mt-2 font-mono" id="display-upi-id">UPI ID: saifonline@upi</p>
+                        </div>
+
+                        <div class="mt-4">
+                            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">UPI Transaction / UTR Ref No.</label>
+                            <input type="text" id="utr-input" placeholder="Enter 12-digit UTR number after paying" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-red-500">
+                        </div>
+                    </div>
+
+                    <button onclick="submitOrder()" class="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-3 rounded-xl shadow-md transition flex items-center justify-center space-x-2">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Confirm Payment & Send to Printer</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Order Tracking View -->
+            <div id="customer-track-view" class="hidden bg-white rounded-xl shadow-sm p-6 border border-slate-200">
+                <h2 class="text-xl font-bold text-slate-800 mb-4">Your Print Orders</h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-xs uppercase text-slate-500 bg-slate-50">
+                                <th class="py-3 px-4">Order ID</th>
+                                <th class="py-3 px-4">Document</th>
+                                <th class="py-3 px-4">Details</th>
+                                <th class="py-3 px-4">Amount</th>
+                                <th class="py-3 px-4">Payment</th>
+                                <th class="py-3 px-4">Print Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="customer-orders-tbody" class="text-sm divide-y divide-slate-200">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== ADMIN PANEL ==================== -->
+        <div id="admin-portal" class="hidden space-y-6">
+            <!-- Admin Stats Cards -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-slate-900 text-white p-5 rounded-xl border border-slate-800">
+                    <p class="text-xs text-slate-400 uppercase">Total Orders</p>
+                    <p id="stat-total-orders" class="text-2xl font-bold mt-1">0</p>
+                </div>
+                <div class="bg-slate-900 text-white p-5 rounded-xl border border-slate-800">
+                    <p class="text-xs text-slate-400 uppercase">Total Revenue</p>
+                    <p id="stat-revenue" class="text-2xl font-bold text-green-400 mt-1">₹0</p>
+                </div>
+                <div class="bg-slate-900 text-white p-5 rounded-xl border border-slate-800">
+                    <p class="text-xs text-slate-400 uppercase">Print Queue</p>
+                    <p id="stat-queue" class="text-2xl font-bold text-amber-400 mt-1">0</p>
+                </div>
+                <div class="bg-slate-900 text-white p-5 rounded-xl border border-slate-800">
+                    <p class="text-xs text-slate-400 uppercase">Printer Status</p>
+                    <p class="text-sm font-semibold text-emerald-400 mt-2 flex items-center">
+                        <span class="w-2.5 h-2.5 bg-emerald-400 rounded-full mr-2 animate-pulse"></span>
+                        EPSON L3250 Ready
+                    </p>
+                </div>
+            </div>
+
+            <!-- Admin Tabs -->
+            <div class="bg-slate-900 text-white rounded-xl p-2 flex space-x-2">
+                <button onclick="switchAdminTab('queue')" id="atab-queue" class="flex-1 py-2 rounded-lg text-sm font-medium bg-red-600 text-white">
+                    <i class="fas fa-print mr-1"></i> Print Queue & Orders
+                </button>
+                <button onclick="switchAdminTab('settings')" id="atab-settings" class="flex-1 py-2 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800">
+                    <i class="fas fa-sliders-h mr-1"></i> Rates & UPI Settings
+                </button>
+            </div>
+
+            <!-- Admin Print Queue Table -->
+            <div id="admin-queue-view" class="bg-slate-900 text-white rounded-xl p-6 border border-slate-800">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-bold">Live Print Queue (EPSON L3250 Connector)</h3>
+                    <span class="text-xs bg-slate-800 text-slate-300 px-3 py-1 rounded-full">Windows 10 Local Bridge Active</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-800 text-xs uppercase text-slate-400">
+                                <th class="py-3 px-4">Order ID</th>
+                                <th class="py-3 px-4">Customer</th>
+                                <th class="py-3 px-4">File & Specs</th>
+                                <th class="py-3 px-4">Amount & UTR</th>
+                                <th class="py-3 px-4">Status</th>
+                                <th class="py-3 px-4">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-orders-tbody" class="text-sm divide-y divide-slate-800">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Admin Settings (Rates & UPI) -->
+            <div id="admin-settings-view" class="hidden bg-slate-900 text-white rounded-xl p-6 border border-slate-800">
+                <h3 class="text-lg font-bold mb-4">Configure Printing Rates & UPI Payment</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs text-slate-400 uppercase mb-1">B&W Per Page Price (₹)</label>
+                        <input type="number" id="cfg-bw-rate" value="2" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 uppercase mb-1">Color Per Page Price (₹)</label>
+                        <input type="number" id="cfg-color-rate" value="10" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 uppercase mb-1">Double-Sided Discount Multiplier (e.g. 0.8)</label>
+                        <input type="number" step="0.1" id="cfg-double-mult" value="0.9" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 uppercase mb-1">Additional Service Charge (₹)</label>
+                        <input type="number" id="cfg-service-fee" value="0" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-xs text-slate-400 uppercase mb-1">Merchant UPI ID</label>
+                        <input type="text" id="cfg-upi-id" value="saifonline@upi" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white">
+                    </div>
+                </div>
+                <button onclick="saveAdminSettings()" class="mt-6 bg-red-600 hover:bg-red-700 text-white font-semibold px-6 py-2.5 rounded-lg transition">
+                    Save Settings
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
+        SAIF PRINTING HUB • Powered by SaifOnline Cafe (Nathnagar, Bhagalpur)
+    </footer>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white px-5 py-3 rounded-xl shadow-lg transform translate-y-20 opacity-0 transition duration-300 z-50 text-sm flex items-center space-x-2">
+        <i class="fas fa-info-circle text-red-500"></i>
+        <span id="toast-msg">Notification</span>
+    </div>
+
+    <script>
+        // Application State
+        let config = JSON.parse(localStorage.getItem('saif_print_config')) || {
+            bwRate: 2,
+            colorRate: 10,
+            doubleMult: 0.9,
+            serviceFee: 0,
+            upiId: 'saifonline@upi'
+        };
+
+        let orders = JSON.parse(localStorage.getItem('saif_print_orders')) || [
+            {
+                id: 'SPH-1001',
+                customer: 'Rahul Kumar (98350XXXXX)',
+                fileName: 'Aadhaar_Card_Print.pdf',
+                specs: 'Color • A4 • Single • 1p × 1c',
+                amount: 10,
+                utr: '429184729104',
+                paymentStatus: 'Verified',
+                printStatus: 'Completed'
+            }
+        ];
+
+        let selectedFileName = '';
+
+        // Initialize UI
+        window.onload = () => {
+            document.getElementById('cfg-bw-rate').value = config.bwRate;
+            document.getElementById('cfg-color-rate').value = config.colorRate;
+            document.getElementById('cfg-double-mult').value = config.doubleMult;
+            document.getElementById('cfg-service-fee').value = config.serviceFee;
+            document.getElementById('cfg-upi-id').value = config.upiId;
+            document.getElementById('display-upi-id').innerText = 'UPI ID: ' + config.upiId;
+            calculatePrice();
+            renderOrders();
+        };
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').innerText = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 3500);
+        }
+
+        function switchRole(role) {
+            if (role === 'admin') {
+                const pass = prompt('Enter Admin Password (Default: admin123):');
+                if (pass !== 'admin123') {
+                    showToast('Incorrect Admin Password!');
+                    return;
+                }
+                document.getElementById('customer-portal').classList.add('hidden');
+                document.getElementById('admin-portal').classList.remove('hidden');
+                document.getElementById('btn-admin').classList.replace('bg-slate-800', 'bg-red-600');
+                document.getElementById('btn-admin').classList.replace('text-slate-300', 'text-white');
+                document.getElementById('btn-customer').classList.replace('bg-red-600', 'bg-slate-800');
+            } else {
+                document.getElementById('admin-portal').classList.add('hidden');
+                document.getElementById('customer-portal').classList.remove('hidden');
+                document.getElementById('btn-customer').classList.replace('bg-slate-800', 'bg-red-600');
+                document.getElementById('btn-admin').classList.replace('bg-red-600', 'bg-slate-800');
+            }
+            renderOrders();
+        }
+
+        function switchCustomerTab(tab) {
+            if (tab === 'order') {
+                document.getElementById('customer-order-view').classList.remove('hidden');
+                document.getElementById('customer-track-view').classList.add('hidden');
+                document.getElementById('ctab-order').classList.add('tab-active');
+                document.getElementById('ctab-track').classList.remove('tab-active');
+            } else {
+                document.getElementById('customer-order-view').classList.add('hidden');
+                document.getElementById('customer-track-view').classList.remove('hidden');
+                document.getElementById('ctab-track').classList.add('tab-active');
+                document.getElementById('ctab-order').classList.remove('tab-active');
+                renderOrders();
+            }
+        }
+
+        function switchAdminTab(tab) {
+            if (tab === 'queue') {
+                document.getElementById('admin-queue-view').classList.remove('hidden');
+                document.getElementById('admin-settings-view').classList.add('hidden');
+                document.getElementById('atab-queue').classList.add('bg-red-600', 'text-white');
+                document.getElementById('atab-settings').classList.remove('bg-red-600', 'text-white');
+            } else {
+                document.getElementById('admin-queue-view').classList.add('hidden');
+                document.getElementById('admin-settings-view').classList.remove('hidden');
+                document.getElementById('atab-settings').classList.add('bg-red-600', 'text-white');
+                document.getElementById('atab-queue').classList.remove('bg-red-600', 'text-white');
+            }
+        }
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            selectedFileName = file.name;
+            document.getElementById('file-name-display').innerText = file.name;
+            document.getElementById('preview-box').classList.remove('hidden');
+            document.getElementById('preview-title').innerText = file.name;
+            document.getElementById('preview-size').innerText = (file.size / 1024).toFixed(1) + ' KB';
+            showToast('Document uploaded successfully!');
+        }
+
+        function calculatePrice() {
+            const color = document.getElementById('print-color').value;
+            const side = document.getElementById('print-side').value;
+            const pages = parseInt(document.getElementById('page-count').value) || 1;
+            const copies = parseInt(document.getElementById('copy-count').value) || 1;
+
+            let rate = color === 'color' ? parseFloat(config.colorRate) : parseFloat(config.bwRate);
+            if (side === 'double') rate = rate * parseFloat(config.doubleMult);
+
+            const total = (rate * pages * copies) + parseFloat(config.serviceFee);
+
+            document.getElementById('summary-rate').innerText = '₹' + rate.toFixed(2);
+            document.getElementById('summary-qty').innerText = `${pages} × ${copies} = ${pages * copies}`;
+            document.getElementById('summary-service').innerText = '₹' + parseFloat(config.serviceFee).toFixed(2);
+            document.getElementById('summary-total').innerText = '₹' + total.toFixed(2);
+
+            // Update QR Code with exact amount
+            const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(`upi://pay?pa=${config.upiId}&pn=SaifPrintingHub&am=${total.toFixed(2)}`)}`;
+            document.getElementById('upi-qr-img').src = qrUrl;
+
+            return total;
+        }
+
+        function submitOrder() {
+            if (!selectedFileName) {
+                showToast('Please upload a document first!');
+                return;
+            }
+            const custName = document.getElementById('cust-name').value.trim() || 'Walk-in Customer';
+            const utr = document.getElementById('utr-input').value.trim();
+            if (!utr || utr.length < 6) {
+                showToast('Please enter a valid UPI Transaction / UTR Number!');
+                return;
+            }
+
+            // Prevent duplicate UTR
+            if (orders.some(o => o.utr === utr)) {
+                showToast('Duplicate UTR! This transaction ID was already used.');
+                return;
+            }
+
+            const total = calculatePrice();
+            const color = document.getElementById('print-color').value === 'color' ? 'Color' : 'B&W';
+            const size = document.getElementById('paper-size').value;
+            const side = document.getElementById('print-side').value === 'double' ? 'Double' : 'Single';
+            const pages = document.getElementById('page-count').value;
+            const copies = document.getElementById('copy-count').value;
+
+            const newOrder = {
+                id: 'SPH-' + Math.floor(1000 + Math.random() * 9000),
+                customer: custName,
+                fileName: selectedFileName,
+                specs: `${color} • ${size} • ${side} • ${pages}p × ${copies}c`,
+                amount: total,
+                utr: utr,
+                paymentStatus: 'Pending Verification',
+                printStatus: 'In Queue'
+            };
+
+            orders.unshift(newOrder);
+            localStorage.setItem('saif_print_orders', JSON.stringify(orders));
+
+            // Reset form
+            document.getElementById('utr-input').value = '';
+            showToast(`Order ${newOrder.id} placed! Sent to EPSON L3250 Queue.`);
+            switchCustomerTab('track');
+        }
+
+        function updateOrderStatus(id, action) {
+            orders = orders.map(o => {
+                if (o.id === id) {
+                    if (action === 'verify') o.paymentStatus = 'Verified';
+                    if (action === 'print') {
+                        o.paymentStatus = 'Verified';
+                        o.printStatus = 'Completed';
+                        window.print(); // Triggers local Windows print dialog for EPSON L3250
+                    }
+                }
+                return o;
+            });
+            localStorage.setItem('saif_print_orders', JSON.stringify(orders));
+            renderOrders();
+            showToast(`Order ${id} updated!`);
+        }
+
+        function saveAdminSettings() {
+            config.bwRate = parseFloat(document.getElementById('cfg-bw-rate').value) || 2;
+            config.colorRate = parseFloat(document.getElementById('cfg-color-rate').value) || 10;
+            config.doubleMult = parseFloat(document.getElementById('cfg-double-mult').value) || 0.9;
+            config.serviceFee = parseFloat(document.getElementById('cfg-service-fee').value) || 0;
+            config.upiId = document.getElementById('cfg-upi-id').value.trim() || 'saifonline@upi';
+
+            localStorage.setItem('saif_print_config', JSON.stringify(config));
+            document.getElementById('display-upi-id').innerText = 'UPI ID: ' + config.upiId;
+            calculatePrice();
+            showToast('Admin settings saved!');
+        }
+
+        function renderOrders() {
+            const custTbody = document.getElementById('customer-orders-tbody');
+            const adminTbody = document.getElementById('admin-orders-tbody');
+
+            custTbody.innerHTML = '';
+            adminTbody.innerHTML = '';
+
+            let totalRev = 0;
+            let queueCount = 0;
+
+            orders.forEach(o => {
+                totalRev += parseFloat(o.amount);
+                if (o.printStatus === 'In Queue') queueCount++;
+
+                // Customer Row
+                custTbody.innerHTML += `
+                    <tr>
+                        <td class="py-3 px-4 font-semibold text-red-600">${o.id}</td>
+                        <td class="py-3 px-4 font-medium">${o.fileName}</td>
+                        <td class="py-3 px-4 text-slate-500 text-xs">${o.specs}</td>
+                        <td class="py-3 px-4 font-semibold">₹${parseFloat(o.amount).toFixed(2)}</td>
+                        <td class="py-3 px-4">
+                            <span class="px-2 py-1 rounded-full text-xs ${o.paymentStatus === 'Verified' ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'}">
+                                ${o.paymentStatus}
+                            </span>
+                        </td>
+                        <td class="py-3 px-4">
+                            <span class="px-2 py-1 rounded-full text-xs ${o.printStatus === 'Completed' ? 'bg-blue-100 text-blue-700' : 'bg-slate-200 text-slate-700'}">
+                                ${o.printStatus}
+                            </span>
+                        </td>
+                    </tr>
+                `;
+
+                // Admin Row
+                adminTbody.innerHTML += `
+                    <tr>
+                        <td class="py-3 px-4 font-semibold text-red-400">${o.id}</td>
+                        <td class="py-3 px-4">${o.customer}</td>
+                        <td class="py-3 px-4">
+                            <div class="font-medium">${o.fileName}</div>
+                            <div class="text-xs text-slate-400">${o.specs}</div>
+                        </td>
+                        <td class="py-3 px-4">
+                            <div class="font-semibold text-green-400">₹${parseFloat(o.amount).toFixed(2)}</div>
+                            <div class="text-xs text-slate-400 font-mono">UTR: ${o.utr}</div>
+                        </td>
+                        <td class="py-3 px-4">
+                            <span class="px-2 py-1 rounded-full text-xs ${o.printStatus === 'Completed' ? 'bg-emerald-900 text-emerald-300' : 'bg-amber-900 text-amber-300'}">
+                                ${o.printStatus}
+                            </span>
+                        </td>
+                        <td class="py-3 px-4 space-x-2">
+                            ${o.paymentStatus !== 'Verified' ? `<button onclick="updateOrderStatus('${o.id}', 'verify')" class="bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1 rounded text-xs">Verify UPI</button>` : ''}
+                            <button onclick="updateOrderStatus('${o.id}', 'print')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded text-xs">
+                                <i class="fas fa-print mr-1"></i> Print Now
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            document.getElementById('stat-total-orders').innerText = orders.length;
+            document.getElementById('stat-revenue').innerText = '₹' + totalRev.toFixed(0);
+            document.getElementById('stat-queue').innerText = queueCount;
+        }
+    </script>
+</body>
+</html>
